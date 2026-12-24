@@ -1,0 +1,11 @@
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: cloudops-app:1.1
+    container_name: cloudops-compose
+    ports:
+      - "5000:5000"
+    restart: unless-stopped
