@@ -1,4 +1,3 @@
-
 pipeline {
 
     agent any
@@ -21,6 +20,12 @@ pipeline {
             steps {
                 sh 'whoami'
                 sh 'docker --version'
+            }
+        }
+
+        stage('Build Docker Image') {
+            steps {
+                sh 'docker build -t cloudops-app:1.2 .'
             }
         }
 
