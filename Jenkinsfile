@@ -29,9 +29,32 @@ pipeline {
             }
         }
 
-        stage('Health Check') {
+        stage('Test Docker Image') {
             steps {
-                sh 'curl -f http://localhost:5000/health'
+                sh '''
+                    CONTAINER_NAME=cloudops-test-${BUILD_NUMBER}
+
+                    docker run -d \
+                        --name "$CONTAINER_NAME" \
+                        -p 18081:5000 \
+                        cloudops-app:1.2
+
+                    trap 'docker rm -f "$CONTAINER_NAME" >/dev/null 2>&1 || true' EXIT
+
+                    for i in $(seq 1 10); do
+                        if curl -fsS http://localhost:18081/health; then
+                            echo "Docker image health check passed!"
+                            exit 0
+                        fi
+
+                        echo "Waiting for application to start..."
+                        sleep 2
+                    done
+
+                    echo "Health check failed!"
+                    docker logs "$CONTAINER_NAME"
+                    exit 1
+                '''
             }
         }
     }
