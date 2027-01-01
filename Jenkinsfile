@@ -59,10 +59,9 @@ pipeline {
         }
 
         stage('Deploy Application') {
-            steps {
-                sh 'docker compose up -d'
-            }
-        }
-
+    steps {
+        sh 'docker compose -p cloudops up -d'
+    }
+}
     }
 }
